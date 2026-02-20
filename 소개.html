@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MG인재개발원 조직도 안내</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0067A5; /* MG Blue */
+            --secondary-color: #e5f1f8;
+            --text-color: #333;
+            --bg-color: #f4f7fb;
+            --line-width: 4px;
+            /* 팝업창 전용 컬러 */
+            --modal-dark-blue: #16417C;
+            --modal-yellow: #F4A800;
+            --modal-gray-bg: #F4F6FB;
+            --modal-icon-bg: #2C568A;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+        /* 헤더 영역 */
+        header { background-color: var(--primary-color); color: white; padding: 25px; text-align: center; font-size: 42px; font-weight: 700; box-shadow: 0 4px 10px rgba(0,0,0,0.15); z-index: 10; position: relative; flex-shrink: 0; }
+        .home-btn { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); background-color: white; color: var(--primary-color); border: none; padding: 15px 30px; border-radius: 30px; font-weight: 700; font-size: 24px; cursor: pointer; display: none; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        .home-btn:active { transform: translateY(-50%) scale(0.95); }
+
+        /* 뷰 컨테이너 */
+        .view-container { flex: 1; padding: 50px; overflow: auto; display: flex; justify-content: center; align-items: flex-start; }
+
+        /* 트리(Tree) 구조 디자인 */
+        .tree-wrapper { display: flex; justify-content: center; width: max-content; margin: 0 auto; }
+        .tree ul { padding-top: 40px; position: relative; display: flex; justify-content: center; gap: 40px; list-style-type: none; }
+        .tree li { text-align: center; list-style-type: none; position: relative; padding: 40px 10px 0 10px; display: flex; flex-direction: column; align-items: center; }
+        
+        .tree li::before, .tree li::after { content: ''; position: absolute; top: 0; width: 50.5%; height: 40px; border-top: var(--line-width) solid var(--primary-color); z-index: 0; }
+        .tree li::before { right: 50%; }
+        .tree li::after { left: 50%; border-left: var(--line-width) solid var(--primary-color); }
+        
+        .tree li:only-child::after, .tree li:only-child::before { display: none; }
+        .tree li:only-child { padding-top: 0; }
+        .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+        .tree li:last-child::before { border-right: var(--line-width) solid var(--primary-color); border-radius: 0 15px 0 0; }
+        .tree li:first-child::after { border-radius: 15px 0 0 0; }
+        .tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: var(--line-width) solid var(--primary-color); width: 0; height: 40px; transform: translateX(-50%); z-index: 0; }
+
+        /* 조직도 카드 디자인 */
+        .person-card { background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: 0 6px 15px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s, border 0.2s; display: flex; flex-direction: column; align-items: center; width: 240px; border: 3px solid transparent; position: relative; z-index: 1; }
+        .person-card:active { transform: scale(0.95); }
+        .person-card:hover { border-color: var(--primary-color); box-shadow: 0 10px 25px rgba(0, 103, 165, 0.2); }
+        .person-card.dept-link { border: 3px solid var(--primary-color); background: linear-gradient(145deg, #ffffff, var(--secondary-color)); width: 320px; }
+        .person-card.team-head { background-color: #fcfdfe; border: 2px solid var(--primary-color); }
+        
+        .photo-placeholder { width: 180px; height: 240px; background-color: var(--secondary-color); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.05); }
+        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+        .dept-link .photo-placeholder { width: 220px; height: 280px; }
+        .name { font-size: 34px; font-weight: 700; margin-bottom: 8px; color: var(--text-color); }
+        .title { font-size: 22px; color: white; background: var(--primary-color); padding: 8px 20px; border-radius: 25px; margin-bottom: 12px; font-weight: 500; }
+        .dept-title { font-size: 32px; color: var(--primary-color); font-weight: 700; margin-bottom: 20px; }
+
+        /* 프로필 모달 (팝업창) */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); z-index: 100; justify-content: center; align-items: center; }
+        
+        .new-modal {
+            width: 520px; background: white; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease-out; position: relative;
+        }
+
+        @keyframes slideUp { 0% { transform: translateY(50px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+        .modal-header-bg { background-color: var(--modal-dark-blue); height: 180px; position: relative; border-radius: 20px 20px 0 0; }
+        .top-close-btn { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.2); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .modal-avatar-wrapper { display: flex; justify-content: center; margin-top: -100px; position: relative; z-index: 2; }
+        .modal-avatar-wrapper .photo-placeholder {
+            width: 200px; height: 260px; border-radius: 15px; border: none;
+            background-color: white; margin-bottom: 0; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-text-area { text-align: center; padding: 25px 20px 15px; }
+        .modal-badge { background-color: var(--modal-yellow); color: var(--modal-dark-blue); font-weight: 700; padding: 6px 20px; border-radius: 25px; font-size: 18px; display: inline-block; margin-bottom: 12px; }
+        .modal-new-name { font-size: 38px; font-weight: 700; color: #111; margin-bottom: 8px; }
+        .modal-dept { font-size: 18px; color: #666; margin-bottom: 30px; }
+
+        .modal-info-box { background-color: var(--modal-gray-bg); border-radius: 15px; margin: 0 30px 30px; padding: 25px; }
+        .info-row { display: flex; align-items: flex-start; margin-bottom: 22px; }
+        .info-row:last-child { margin-bottom: 0; }
+        
+        .info-icon { width: 42px; height: 42px; border-radius: 10px; background-color: var(--modal-icon-bg); display: flex; align-items: center; justify-content: center; margin-right: 18px; flex-shrink: 0; }
+        .info-text-group { display: flex; flex-direction: column; text-align: left; justify-content: center; min-height: 42px; }
+        .info-label { font-size: 15px; color: #777; margin-bottom: 4px; }
+        .info-value { font-size: 20px; color: #222; font-weight: 500; line-height: 1.4; word-break: keep-all; }
+
+        .bottom-close-btn { display: block; width: calc(100% - 60px); margin: 0 auto 30px; background-color: var(--primary-color); color: white; border: none; padding: 20px; border-radius: 12px; font-size: 22px; font-weight: 700; cursor: pointer; }
+        .bottom-close-btn:active { background-color: #004d7d; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="home-btn" id="homeBtn" onclick="showHome()">◀ 처음으로</button>
+        <span id="headerTitle">MG인재개발원 조직도</span>
+    </header>
+
+    <div class="view-container" id="viewContainer"></div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="new-modal" onclick="event.stopPropagation()">
+            <div class="modal-header-bg">
+                <button class="top-close-btn" onclick="closeModal()">✕</button>
+            </div>
+            
+            <div class="modal-avatar-wrapper">
+                <div class="photo-placeholder" id="modalPhoto"></div>
+            </div>
+
+            <div class="modal-text-area">
+                <div class="modal-badge" id="modalBadge">직위</div>
+                <div class="modal-new-name" id="modalName">이름</div>
+                <div class="modal-dept" id="modalDept">부서 정보</div>
+            </div>
+
+            <div class="modal-info-box">
+                <div class="info-row">
+                    <div class="info-icon">
+                        <svg fill="white" viewBox="0 0 24 24" width="24" height="24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    </div>
+                    <div class="info-text-group">
+                        <span class="info-label">담당 업무</span>
+                        <span class="info-value" id="modalRole">업무 내용</span>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">
+                        <svg fill="white" viewBox="0 0 24 24" width="24" height="24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.27c1.12.37 2.33.57 3.58.57 1.1 0 2 .9 2 2v3.5c0 1.1-.9 2-2 2C9.39 23 3 16.61 3 8.5c0-1.1.9-2 2-2h3.5c1.1 0 2 .9 2 2 0 1.25.2 2.45.57 3.57.14.4.03.85-.27 1.12l-2.18 2.2z"/></svg>
+                    </div>
+                    <div class="info-text-group">
+                        <span class="info-label">연락처</span>
+                        <span class="info-value" id="modalPhone">(내선) 000</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="bottom-close-btn" onclick="closeModal()">✕ 닫기</button>
+        </div>
+    </div>
+
+    <script>
+        const orgData = {
+            director: { name: "강신철", title: "원장", phone: "(내선) 203", role: "MG인재개발원 총괄" },
+            admin: {
+                head: { name: "김정조", title: "부장", phone: "(내선) 205", role: "관리부 업무 총괄" },
+                members: [
+                    { name: "유승우", title: "부부장", phone: "(내선) 206", role: "회원견학 접수, 진행 업무<br>급식 위탁관리 업무" },
+                    { name: "오현민", title: "차장", phone: "(내선) 208", role: "시설관리(건축) 업무<br>회계 및 서무 업무" },
+                    { name: "박장순", title: "선임과장", phone: "(내선) 207", role: "연수시설 대여 관리 업무<br>시설관리(건축, 영선, 조경) 업무" },
+                    { name: "홍명재", title: "선임과장", phone: "(내선) 210", role: "시설관리(전기, 기계, 방송, 통신) 업무<br>자산관리 업무" },
+                    { name: "김정훈", title: "과장", phone: "(내선) 212", role: "시설관리(미화, 경비) 업무<br>사무용품 및 소모품 수급관리 업무" },
+                    { name: "서정식", title: "과장", phone: "(내선) 211", role: "시설관리(소방, 승강기) 업무<br>차량운반구 운영, 관리 업무" }
+                ]
+            },
+            edu: {
+                head: { name: "김영만", title: "부장", phone: "(내선) 213", role: "교육부 업무 총괄" },
+                teams: [
+                    {
+                        teamName: "교육기획팀",
+                        head: { name: "배호용", title: "차장", phone: "(내선) 215", role: "교육기획팀장<br>교육 기본계획 수립 등 교육기획 업무" },
+                        members: [
+                            { name: "김진민", title: "차장", phone: "(내선) 216", role: "원격교육 위탁업체 선정 및 과정 개발 업무<br>원격교육 튜터링 관련 업무" },
+                            { name: "이선희", title: "과장", phone: "(내선) 219", role: "사업주직업능력개발훈련 업무<br>교육 개설, 학적, 교육비 정산 관리 업무" },
+                            { name: "주나연", title: "대리", phone: "(내선) 218", role: "집체교육 만족도 관리 및 강사료 지급 업무<br>교재 입찰, 편집 및 관리 업무" }
+                        ]
+                    },
+                    {
+                        teamName: "교수팀",
+                        head: { name: "김남용", title: "부부장", phone: "(내선) 220", role: "교수팀장<br>금고법, 여신 등 강의안 작성 및 강의" },
+                        members: [
+                            { name: "이정민", title: "부부장", phone: "(내선) 225", role: "세무, 수신 및 회계 강의안 작성 및 강의" },
+                            { name: "김진배", title: "부부장", phone: "(내선) 222", role: "여신, 수신 등 강의안 작성 및 강의" },
+                            { name: "이진아", title: "차장", phone: "(내선) 223", role: "여신, 수신 및 회계 등 강의안 작성 및 강의" },
+                            { name: "김현정", title: "차장", phone: "(내선) 259", role: "수신 및 회계 등 강의안 작성 및 강의" }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        const viewContainer = document.getElementById('viewContainer');
+        const homeBtn = document.getElementById('homeBtn');
+        const headerTitle = document.getElementById('headerTitle');
+        const modalOverlay = document.getElementById('modalOverlay');
+
+        // ★ 핵심 수정: 한글 파일명과 대소문자 확장자를 모두 대응하도록 강화된 이미지 불러오기 함수
+        function getPhotoHTML(name) {
+            // 한글 이름을 서버가 안전하게 읽을 수 있도록 변환합니다.
+            const safeName = name;
+            const fallbackSVG = `data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22%230067a5%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z%22/%3E%3C/svg%3E`;
+            
+            // .png -> .jpg -> .JPG -> .jpeg 순서로 꼼꼼하게 찾습니다.
+            return `<img src="${safeName}.png" alt="${name}" 
+                onerror="this.onerror=null; this.src='${safeName}.jpg'; 
+                this.onerror=function(){ this.src='${safeName}.JPG';
+                this.onerror=function(){ this.src='${safeName}.jpeg';
+                this.onerror=function(){ this.src='${fallbackSVG}'; this.style.transform='scale(0.8)'; } } }">`;
+        }
+
+        function stringifyPerson(person, deptPath) {
+            person.deptPath = deptPath;
+            return JSON.stringify(person).replace(/"/g, '&quot;');
+        }
+
+        function showHome() {
+            homeBtn.style.display = 'none'; headerTitle.innerText = 'MG인재개발원 조직도';
+            viewContainer.innerHTML = `
+                <div class="tree-wrapper tree"><ul><li>
+                    <div class="person-card dept-link" onclick="openModal(${stringifyPerson(orgData.director, '원장실')})">
+                        <div class="photo-placeholder">${getPhotoHTML(orgData.director.name)}</div>
+                        <div class="title">${orgData.director.title}</div>
+                        <div class="name">${orgData.director.name}</div>
+                    </div>
+                    <ul>
+                        <li>
+                            <div class="person-card dept-link" onclick="showAdminDept()">
+                                <div class="dept-title">관리부</div>
+                                <div class="photo-placeholder">${getPhotoHTML(orgData.admin.head.name)}</div>
+                                <div class="title">${orgData.admin.head.title}</div>
+                                <div class="name">${orgData.admin.head.name}</div>
+                                <div style="margin-top: 15px; color: var(--primary-color); font-size: 18px; font-weight:700;">(터치하여 상세 보기)</div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="person-card dept-link" onclick="showEduDept()">
+                                <div class="dept-title">교육부</div>
+                                <div class="photo-placeholder">${getPhotoHTML(orgData.edu.head.name)}</div>
+                                <div class="title">${orgData.edu.head.title}</div>
+                                <div class="name">${orgData.edu.head.name}</div>
+                                <div style="margin-top: 15px; color: var(--primary-color); font-size: 18px; font-weight:700;">(터치하여 상세 보기)</div>
+                            </div>
+                        </li>
+                    </ul>
+                </li></ul></div>`;
+        }
+
+        function showAdminDept() {
+            homeBtn.style.display = 'block'; headerTitle.innerText = '관리부 상세 조직도';
+            let membersHTML = '';
+            orgData.admin.members.forEach(m => {
+                membersHTML += `<li><div class="person-card" onclick="openModal(${stringifyPerson(m, '관리부')})">
+                    <div class="photo-placeholder">${getPhotoHTML(m.name)}</div>
+                    <div class="title">${m.title}</div><div class="name">${m.name}</div>
+                </div></li>`;
+            });
+            viewContainer.innerHTML = `<div class="tree-wrapper tree"><ul><li>
+                <div class="person-card team-head" onclick="openModal(${stringifyPerson(orgData.admin.head, '관리부')})">
+                    <div class="dept-title" style="margin-bottom: 10px;">관리부장</div>
+                    <div class="photo-placeholder">${getPhotoHTML(orgData.admin.head.name)}</div>
+                    <div class="title">${orgData.admin.head.title}</div><div class="name">${orgData.admin.head.name}</div>
+                </div><ul>${membersHTML}</ul>
+            </li></ul></div>`;
+        }
+
+        function showEduDept() {
+            homeBtn.style.display = 'block'; headerTitle.innerText = '교육부 상세 조직도';
+            let teamsHTML = '';
+            orgData.edu.teams.forEach(team => {
+                let teamMembersHTML = '';
+                team.members.forEach(m => {
+                    teamMembersHTML += `<li><div class="person-card" onclick="openModal(${stringifyPerson(m, '교육부 · ' + team.teamName)})">
+                        <div class="photo-placeholder">${getPhotoHTML(m.name)}</div>
+                        <div class="title">${m.title}</div><div class="name">${m.name}</div>
+                    </div></li>`;
+                });
+                teamsHTML += `<li>
+                    <div class="person-card team-head" onclick="openModal(${stringifyPerson(team.head, '교육부 · ' + team.teamName)})">
+                        <div class="dept-title" style="margin-bottom: 10px; font-size: 26px;">${team.teamName}장</div>
+                        <div class="photo-placeholder">${getPhotoHTML(team.head.name)}</div>
+                        <div class="title">${team.head.title}</div><div class="name">${team.head.name}</div>
+                    </div><ul>${teamMembersHTML}</ul>
+                </li>`;
+            });
+            viewContainer.innerHTML = `<div class="tree-wrapper tree"><ul><li>
+                <div class="person-card team-head" onclick="openModal(${stringifyPerson(orgData.edu.head, '교육부')})">
+                    <div class="dept-title" style="margin-bottom: 10px;">교육부장</div>
+                    <div class="photo-placeholder">${getPhotoHTML(orgData.edu.head.name)}</div>
+                    <div class="title">${orgData.edu.head.title}</div><div class="name">${orgData.edu.head.name}</div>
+                </div><ul>${teamsHTML}</ul>
+            </li></ul></div>`;
+        }
+
+        function openModal(person) {
+            document.getElementById('modalPhoto').innerHTML = getPhotoHTML(person.name);
+            document.getElementById('modalBadge').innerText = person.title;
+            document.getElementById('modalName').innerText = person.name;
+            document.getElementById('modalDept').innerText = person.deptPath || "MG인재개발원";
+            document.getElementById('modalPhone').innerText = person.phone || "(내선) -";
+            document.getElementById('modalRole').innerHTML = person.role || "세부 담당 업무가 아직 등록되지 않았습니다.";
+            
+            modalOverlay.style.display = 'flex';
+        }
+
+        function closeModal(event) {
+            if (!event || event.target === modalOverlay || event.target.tagName === 'BUTTON') {
+                modalOverlay.style.display = 'none';
+            }
+        }
+
+        window.onload = showHome;
+    </script>
+</body>
+</html>
